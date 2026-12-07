@@ -21,11 +21,28 @@ def pylsp_document_highlight(document, position):
             not definition.module_path or str(definition.module_path) == document.path
         )
 
+    lines = document.lines
     return [
         {
             "range": {
-                "start": {"line": d.line - 1, "character": d.column},
-                "end": {"line": d.line - 1, "character": d.column + len(d.name)},
+                "start": {
+                    "line": d.line - 1,
+                    "character": len(
+                        lines[d.line - 1][: d.column].encode(
+                            "utf-16-le", "surrogatepass"
+                        )
+                    )
+                    // 2,
+                },
+                "end": {
+                    "line": d.line - 1,
+                    "character": len(
+                        lines[d.line - 1][: d.column + len(d.name)].encode(
+                            "utf-16-le", "surrogatepass"
+                        )
+                    )
+                    // 2,
+                },
             },
             "kind": lsp.DocumentHighlightKind.Write
             if d.is_definition()
